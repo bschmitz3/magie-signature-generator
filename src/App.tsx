@@ -14,8 +14,8 @@ function App() {
   } = useSignatureGenerator()
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F9FAFB] px-4 py-8 font-figtree">
-      <section className="w-full max-w-[480px] rounded-2xl bg-white p-10 shadow-lg">
+    <main className="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-gray-50 font-figtree">
+      <section className="bg-white rounded-2xl shadow-sm p-6 sm:p-8 w-full max-w-lg mx-auto">
         {currentStep === 'form' ? (
           <SignatureForm formData={formData} updateField={updateField} onSubmit={submitForm} />
         ) : null}

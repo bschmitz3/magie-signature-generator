@@ -56,25 +56,30 @@ function SignaturePreview({ signatureHTML, formData, onReset }: SignaturePreview
   }
 
   return (
-    <div className="w-full font-figtree">
-      <h2 className="text-[18px] font-semibold text-[#1A1A1A]">
+    <div className="w-full max-w-lg mx-auto px-4 sm:px-6 py-6 sm:py-8 font-figtree">
+      <h2 className="text-lg sm:text-xl text-center sm:text-left font-semibold text-[#1A1A1A]">
         Sua assinatura digital Magie está pronta!
       </h2>
 
-      <div className="my-6 rounded-lg border border-gray-200 bg-white p-5">
-        <div dangerouslySetInnerHTML={{ __html: signatureHTML }} />
+      <div className="mt-6 border rounded-lg p-4 sm:p-6 overflow-x-auto border-gray-200 bg-white">
+        <div className="min-w-[520px] sm:min-w-0" dangerouslySetInnerHTML={{ __html: signatureHTML }} />
       </div>
 
-      <div className="flex flex-col items-stretch gap-4 sm:flex-row">
+      <div className="flex flex-col sm:flex-row gap-3 w-full mt-6 px-4 sm:px-0">
         <Button
           onClick={handleDownload}
           icon={Download}
           fullWidth
-          className="min-w-[200px] flex-1"
+          className="flex-1 w-full h-auto py-3 px-4 sm:px-6"
         >
           Fazer download
         </Button>
-        <Button onClick={handleCopy} icon={Copy} fullWidth className="min-w-[200px] flex-1">
+        <Button
+          onClick={handleCopy}
+          icon={Copy}
+          fullWidth
+          className="flex-1 w-full h-auto py-3 px-4 sm:px-6"
+        >
           Copiar assinatura
         </Button>
       </div>
@@ -91,7 +96,7 @@ function SignaturePreview({ signatureHTML, formData, onReset }: SignaturePreview
       </button>
 
       <div className="mt-8 border-t border-[#E5E7EB] pt-4">
-        <p className="flex items-center justify-center gap-1 text-sm text-gray-500">
+        <p className="flex flex-wrap items-center justify-center gap-1 sm:gap-2 text-sm text-gray-500">
           <span>Feito com</span>
           <img src="/love.svg" alt="amor" className="h-4 w-4" />
           <span>usando</span>
