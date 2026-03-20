@@ -1,6 +1,5 @@
 import { ArrowLeft, Copy, Download } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { LOGO_LOCAL } from '../constants/assets'
 import type { FormData } from '../types'
 import Button from './Button'
 
@@ -91,11 +90,16 @@ function SignaturePreview({ signatureHTML, formData, onReset }: SignaturePreview
         Criar uma nova assinatura
       </button>
 
-      <img
-        src={LOGO_LOCAL}
-        alt="Magie"
-        className="mx-auto mt-6 h-6 w-auto opacity-40 grayscale"
-      />
+      <div className="mt-8 border-t border-[#E5E7EB] pt-4">
+        <p className="flex items-center justify-center gap-1 text-sm text-gray-500">
+          <span>Feito com</span>
+          <img src="/love.svg" alt="amor" className="h-4 w-4" />
+          <span>usando</span>
+          <img src="/slippers.svg" alt="chinelos" className="h-4 w-4" />
+          <span>comendo</span>
+          <img src="/grapes.svg" alt="uvas" className="h-4 w-4" />
+        </p>
+      </div>
     </div>
   )
 }
