@@ -1,0 +1,563 @@
+# Magie Email Signature Generator - Cursor Rules
+
+## 📋 Visão Geral do Projeto
+
+Este projeto é um **Gerador de Assinaturas de Email** para a empresa Magie. O objetivo é criar uma interface web amigável que permita qualquer colaborador gerar sua assinatura de email personalizada, sem necessidade de conhecimentos técnicos em HTML ou design.
+
+---
+
+## 🎯 Objetivo Principal
+
+Criar uma aplicação web que:
+1. Colete informações do colaborador através de um formulário intuitivo
+2. Gere automaticamente o HTML da assinatura de email
+3. Permita copiar a assinatura para a área de transferência
+4. Permita fazer download do arquivo HTML
+
+---
+
+## 🏗️ Stack Tecnológica Recomendada
+
+- **Frontend**: React + TypeScript (ou Next.js)
+- **Estilização**: Tailwind CSS
+- **Ícones**: Lucide React ou similar
+- **Gerenciamento de Estado**: React hooks (useState, useEffect)
+
+---
+
+## 📐 Layout e Design
+
+### Estrutura da Página
+
+A aplicação deve seguir um layout de **duas colunas**:
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  ┌──────────────────────┐    ┌────────────────────────────────┐ │
+│  │                      │    │                                │ │
+│  │   FORMULÁRIO/        │    │     ILUSTRAÇÃO ISOMÉTRICA      │ │
+│  │   PREVIEW            │    │     (imagem decorativa)        │ │
+│  │                      │    │                                │ │
+│  └──────────────────────┘    └────────────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+- **Coluna Esquerda (~40%)**: Card com formulário ou preview da assinatura
+- **Coluna Direita (~60%)**: Ilustração decorativa em estilo isométrico
+
+### Paleta de Cores
+
+```css
+/* Cores Principais */
+--magie-green: #2ECC71;        /* Verde principal (botões, destaques) */
+--magie-green-dark: #27AE60;   /* Verde escuro (hover states) */
+
+/* Cores de Texto */
+--text-primary: #333333;       /* Nome do colaborador */
+--text-secondary: #888888;     /* Cargo */
+--text-tertiary: #555555;      /* Informações de contato */
+--text-muted: #444444;         /* Texto geral */
+
+/* Cores de Interface */
+--border-color: #d4d4d4;       /* Separadores e bordas */
+--background-card: #FFFFFF;    /* Fundo dos cards */
+--background-page: #F5F5F5;    /* Fundo da página */
+--input-border: #E0E0E0;       /* Borda dos inputs */
+--input-placeholder: #9E9E9E;  /* Placeholder dos inputs */
+```
+
+### Tipografia
+
+```css
+/* Fonte Principal */
+font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+
+/* Tamanhos - Interface */
+--font-title: 24px;            /* Título "GERADOR DE ASSINATURA" */
+--font-label: 14px;            /* Labels dos campos */
+--font-input: 16px;            /* Texto dos inputs */
+--font-button: 16px;           /* Texto dos botões */
+
+/* Tamanhos - Assinatura */
+--font-name: 14px;             /* Nome na assinatura */
+--font-role: 12px;             /* Cargo na assinatura */
+--font-contact: 12px;          /* Informações de contato */
+```
+
+---
+
+## 📝 Formulário - Campos Obrigatórios
+
+### Campos do Formulário
+
+| Campo | Label | Placeholder | Ícone | Validação |
+|-------|-------|-------------|-------|-----------|
+| Nome | Nome completo | Nome completo | 👤 (person) | Obrigatório, min 2 caracteres |
+| Cargo | Cargo | Cargo | 💼 (briefcase) | Obrigatório |
+| Telefone | Número de telefone | +55 (31) 99999-9999 | 📱 (phone) | Obrigatório, formato válido |
+| Email | E-mail profissional | email@magie.com.br | ✉️ (mail) | Obrigatório, formato email válido |
+
+### Formatação do Telefone
+
+O campo de telefone deve:
+1. Aceitar entrada livre do usuário
+2. Formatar automaticamente para o padrão: `+55 (31) 99999-9999`
+3. Validar o formato antes de gerar a assinatura
+
+```javascript
+// Exemplo de formatação
+function formatPhone(value) {
+  // Remove tudo que não é número
+  const numbers = value.replace(/\D/g, '');
+  
+  // Aplica máscara: +55 (31) 99999-9999
+  if (numbers.length <= 2) {
+    return `+${numbers}`;
+  } else if (numbers.length <= 4) {
+    return `+${numbers.slice(0, 2)} (${numbers.slice(2)}`;
+  } else if (numbers.length <= 9) {
+    return `+${numbers.slice(0, 2)} (${numbers.slice(2, 4)}) ${numbers.slice(4)}`;
+  } else {
+    return `+${numbers.slice(0, 2)} (${numbers.slice(2, 4)}) ${numbers.slice(4, 9)}-${numbers.slice(9, 13)}`;
+  }
+}
+```
+
+---
+
+## 📧 Template HTML da Assinatura
+
+### Estrutura da Assinatura
+
+```
+┌─────────────────────────────────────────────────────────┐
+│  ┌─────────────┐ │  Nome Completo                       │
+│  │             │ │  Cargo                               │
+│  │    LOGO     │ │                                      │
+│  │   MAGIE     │ │  📱 +55 (31) 99999-9999             │
+│  │             │ │  ✉️  email@magie.com.br              │
+│  └─────────────┘ │  🌐 www.magie.com.br                 │
+└─────────────────────────────────────────────────────────┘
+```
+
+### URLs dos Assets (Imagens Hospedadas)
+
+```javascript
+const ASSETS = {
+  logo: 'https://i.ibb.co/tp96rvc3/logo-magie-horizontal-black.png',
+  iconPhone: 'https://i.ibb.co/xSyq4GYV/mobile.png',
+  iconEmail: 'https://i.ibb.co/Qxh02vJ/email.png',
+  iconWeb: 'https://i.ibb.co/LDSDvMtW/web.png'
+};
+```
+
+### Regras de Hyperlinks
+
+| Campo | Formato do Link | Exemplo |
+|-------|-----------------|---------|
+| Telefone | `https://wa.me/{numero_sem_formatacao}` | `https://wa.me/5531991944333` |
+| Email | `mailto:{email}` | `mailto:bruno@magie.com.br` |
+| Website | `https://www.magie.com.br` | Link fixo |
+
+```javascript
+// Geração dos links
+function generateWhatsAppLink(phone) {
+  const numbers = phone.replace(/\D/g, '');
+  return `https://wa.me/${numbers}`;
+}
+
+function generateEmailLink(email) {
+  return `mailto:${email}`;
+}
+
+const websiteLink = 'https://www.magie.com.br';
+```
+
+### Template HTML Completo
+
+```html
+<table cellpadding="0" cellspacing="0" border="0" style="
+  font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  color: #444444;
+  line-height: 1.4;
+  border-collapse: collapse;
+">
+  <tr>
+    <!-- LOGO -->
+    <td style="
+      vertical-align: middle;
+      width: 150px;
+      text-align: center;
+    ">
+      <img
+        src="https://i.ibb.co/tp96rvc3/logo-magie-horizontal-black.png"
+        alt="Magie"
+        width="90"
+        style="display: inline-block; border: 0; outline: none; height: auto;"
+      />
+    </td>
+
+    <!-- SEPARADOR + DADOS -->
+    <td style="
+      vertical-align: middle;
+      padding: 12px 16px 12px 20px;
+      border-left: 2px solid #d4d4d4;
+      white-space: nowrap;
+    ">
+      <!-- Nome -->
+      <span style="
+        display: block;
+        font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        color: #333333;
+        line-height: 1.2;
+      ">{NOME}</span>
+
+      <!-- Cargo -->
+      <span style="
+        display: block;
+        font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+        font-size: 12px;
+        font-weight: 400;
+        color: #888888;
+        line-height: 1.2;
+        padding-top: 2px;
+        padding-bottom: 10px;
+      ">{CARGO}</span>
+
+      <!-- Telefone -->
+      <table cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 3px;">
+        <tr>
+          <td style="vertical-align: middle; padding-right: 6px; line-height: 0;">
+            <img src="https://i.ibb.co/xSyq4GYV/mobile.png" alt="" width="12" height="12" style="display: block; border: 0;" />
+          </td>
+          <td style="vertical-align: middle; white-space: nowrap;">
+            <a href="{WHATSAPP_LINK}" target="_blank" style="
+              font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+              font-size: 12px;
+              color: #555555;
+              text-decoration: none;
+              line-height: 1.4;
+            ">{TELEFONE}</a>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Email -->
+      <table cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 3px;">
+        <tr>
+          <td style="vertical-align: middle; padding-right: 6px; line-height: 0;">
+            <img src="https://i.ibb.co/Qxh02vJ/email.png" alt="" width="12" height="12" style="display: block; border: 0;" />
+          </td>
+          <td style="vertical-align: middle; white-space: nowrap;">
+            <a href="{EMAIL_LINK}" style="
+              font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+              font-size: 12px;
+              color: #555555;
+              text-decoration: none;
+              line-height: 1.4;
+            ">{EMAIL}</a>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Website -->
+      <table cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td style="vertical-align: middle; padding-right: 6px; line-height: 0;">
+            <img src="https://i.ibb.co/LDSDvMtW/web.png" alt="" width="12" height="12" style="display: block; border: 0;" />
+          </td>
+          <td style="vertical-align: middle; white-space: nowrap;">
+            <a href="https://www.magie.com.br" target="_blank" style="
+              font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+              font-size: 12px;
+              color: #555555;
+              text-decoration: none;
+              line-height: 1.4;
+            ">www.magie.com.br</a>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+```
+
+---
+
+## 🔄 Fluxo de Estados da Aplicação
+
+### Estado 1: Formulário Vazio (Inicial)
+- Exibir formulário com todos os campos vazios
+- Botão "Gerar Assinatura" desabilitado (cinza)
+- Placeholders visíveis em todos os campos
+
+### Estado 2: Formulário Preenchido
+- Campos preenchidos com dados do usuário
+- Validação em tempo real
+- Botão "Gerar Assinatura" habilitado (verde) quando todos os campos são válidos
+
+### Estado 3: Carregamento
+- Exibir spinner de carregamento
+- Texto "GERANDO SUA ASSINATURA..."
+- Logo Magie no rodapé do card
+- Duração simulada: 1-2 segundos
+
+### Estado 4: Assinatura Gerada
+- Título "Sua assinatura digital Magie está pronta!"
+- Preview visual da assinatura
+- Dois botões de ação:
+  - 📥 "Fazer download" (verde)
+  - 📋 "Copiar assinatura" (verde)
+
+---
+
+## 🎨 Componentes da Interface
+
+### Botão Primário (Verde)
+```css
+.btn-primary {
+  background-color: #2ECC71;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 14px 32px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background-color 0.2s;
+}
+
+.btn-primary:hover {
+  background-color: #27AE60;
+}
+
+.btn-primary:disabled {
+  background-color: #E0E0E0;
+  color: #9E9E9E;
+  cursor: not-allowed;
+}
+```
+
+### Campo de Input
+```css
+.input-field {
+  width: 100%;
+  padding: 14px 16px 14px 44px;
+  border: 1px solid #E0E0E0;
+  border-radius: 8px;
+  font-size: 16px;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background-color: white;
+  transition: border-color 0.2s;
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: #2ECC71;
+}
+
+.input-field::placeholder {
+  color: #9E9E9E;
+}
+```
+
+### Card Container
+```css
+.card {
+  background-color: white;
+  border-radius: 16px;
+  padding: 40px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  max-width: 480px;
+}
+```
+
+---
+
+## 📦 Funcionalidades de Exportação
+
+### Copiar para Área de Transferência
+```javascript
+async function copySignatureToClipboard(htmlContent) {
+  try {
+    // Cria um elemento temporário
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = htmlContent;
+    document.body.appendChild(tempDiv);
+    
+    // Seleciona e copia
+    const range = document.createRange();
+    range.selectNode(tempDiv);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    document.execCommand('copy');
+    
+    // Limpa
+    window.getSelection().removeAllRanges();
+    document.body.removeChild(tempDiv);
+    
+    // Feedback ao usuário
+    showSuccessMessage('Assinatura copiada!');
+  } catch (error) {
+    showErrorMessage('Erro ao copiar. Tente novamente.');
+  }
+}
+```
+
+### Download do Arquivo HTML
+```javascript
+function downloadSignature(htmlContent, fileName) {
+  const blob = new Blob([htmlContent], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName || 'assinatura-magie.html';
+  document.body.appendChild(link);
+  link.click();
+  
+  // Limpa
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+```
+
+---
+
+## ✅ Validações
+
+### Regras de Validação
+
+```javascript
+const validations = {
+  nome: {
+    required: true,
+    minLength: 2,
+    message: 'Por favor, insira seu nome completo'
+  },
+  cargo: {
+    required: true,
+    minLength: 2,
+    message: 'Por favor, insira seu cargo'
+  },
+  telefone: {
+    required: true,
+    pattern: /^\+\d{2}\s\(\d{2}\)\s\d{4,5}-\d{4}$/,
+    message: 'Formato inválido. Use: +55 (31) 99999-9999'
+  },
+  email: {
+    required: true,
+    pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+    message: 'Por favor, insira um e-mail válido'
+  }
+};
+```
+
+---
+
+## 🗂️ Estrutura de Arquivos Sugerida
+
+```
+magie-signature-generator/
+├── public/
+│   ├── favicon.ico
+│   └── illustration.svg      # Ilustração isométrica
+├── src/
+│   ├── components/
+│   │   ├── SignatureForm.tsx
+│   │   ├── SignaturePreview.tsx
+│   │   ├── LoadingState.tsx
+│   │   ├── InputField.tsx
+│   │   └── Button.tsx
+│   ├── hooks/
+│   │   ├── useSignatureGenerator.ts
+│   │   └── usePhoneMask.ts
+│   ├── utils/
+│   │   ├── generateSignatureHTML.ts
+│   │   ├── formatters.ts
+│   │   └── validators.ts
+│   ├── constants/
+│   │   ├── assets.ts
+│   │   └── signatureTemplate.ts
+│   ├── styles/
+│   │   └── globals.css
+│   ├── App.tsx
+│   └── main.tsx
+├── .cursorrules
+├── package.json
+├── tailwind.config.js
+└── README.md
+```
+
+---
+
+## 🚫 O que NÃO fazer
+
+1. **Não alterar** os estilos inline do template HTML da assinatura (compatibilidade com clientes de email)
+2. **Não usar** CSS externo no HTML da assinatura
+3. **Não usar** JavaScript no HTML da assinatura
+4. **Não alterar** as URLs das imagens hospedadas
+5. **Não modificar** o layout base da assinatura (logo à esquerda, dados à direita)
+6. **Não remover** os inline styles do template
+
+---
+
+## 📱 Responsividade
+
+A aplicação deve ser responsiva:
+
+- **Desktop (>1024px)**: Layout de duas colunas
+- **Tablet (768px-1024px)**: Layout de duas colunas com proporções ajustadas
+- **Mobile (<768px)**: Layout de coluna única, ilustração oculta ou reduzida
+
+---
+
+## 🔐 Considerações de Segurança
+
+1. Sanitizar todos os inputs antes de inserir no HTML
+2. Escapar caracteres especiais HTML
+3. Validar formato do email antes de criar mailto link
+4. Validar formato do telefone antes de criar link WhatsApp
+
+```javascript
+function sanitizeHTML(str) {
+  const map = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;'
+  };
+  return str.replace(/[&<>"']/g, (m) => map[m]);
+}
+```
+
+---
+
+## 🎯 Critérios de Aceite
+
+- [ ] Formulário coleta todos os 4 campos obrigatórios
+- [ ] Validação em tempo real dos campos
+- [ ] Máscara de telefone funciona corretamente
+- [ ] Preview da assinatura exibido corretamente
+- [ ] Botão de copiar funciona em todos os navegadores principais
+- [ ] Download gera arquivo HTML válido
+- [ ] HTML gerado é idêntico ao template de referência
+- [ ] Links de WhatsApp, email e site funcionam corretamente
+- [ ] Interface segue fielmente o design do Figma
+- [ ] Aplicação é responsiva
+
+---
+
+## 📚 Referências
+
+- **Template HTML Base**: `assinatura_magie.html`
+- **Layouts Figma**: Steps 1-4 anexados
+- **Logo Magie**: https://i.ibb.co/tp96rvc3/logo-magie-horizontal-black.png
+- **Ícones de Contato**: Hospedados no ibb.co
